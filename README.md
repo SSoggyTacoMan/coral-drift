@@ -6,7 +6,7 @@ the original colours and layout preserved.
 
 The theme includes automatic dark mode: in dark system mode it switches to
 a dark variant built from Docmine17's original "[Blur] Blurred Hexagons"
-artwork. Smoother motion and a vertical-tabs sidebar fix are next.
+artwork. The drift now runs at 1 px steps (~43 fps) with the same 43 px/s speed, and the light sidebar uses a soft teal-white with teal highlights. A vertical-tabs userChrome fix is included.
 
 ## Credits
 

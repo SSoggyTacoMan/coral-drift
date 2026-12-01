@@ -1,0 +1,28 @@
+# Changelog
+
+## 1.5 — smoother drift and vertical-tab colours
+
+- Animation now advances in 1 px steps at roughly 43 fps instead of 2 px at
+  22 fps, keeping the same 43 px/s speed and seamless loop.
+- Light sidebar uses a soft teal-white (`#f7fbfa`) with teal highlights instead
+  of the original flat white.
+- Vivid variant remains available for a more transparent toolbar.
+- Automatic dark mode and the vertical-tabs userChrome fix included.
+
+## 1.4 — automatic dark mode
+
+- Added `dark_theme`: light Coral Drift in light mode, dark sunset hexagons in
+  system dark mode.
+- Dark artwork derived from Docmine17's "[Blur] Blurred Hexagons" (CC BY 3.0),
+  animated with the same drifting technique.
+- Added sidebar colours and a userChrome vertical-tabs fix for current Firefox.
+
+## 1.3 — Coral Drift
+
+- Renamed from "[Blur][White] LightOrange & Cyan — Animated" to Coral Drift.
+- Synced CREDITS to CC BY-SA 4.0 and changed the listing slug.
+
+## 1.2 — first animated light build
+
+- 2 px steps at ~22 fps, 43 px/s, 89 s loop.
+- Original 3840x160 Docmine17 light strip, 1 px gradient, light icons.

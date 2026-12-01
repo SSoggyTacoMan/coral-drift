@@ -1,0 +1,103 @@
+{
+  "manifest_version": 2,
+  "version": "1.5",
+  "name": "Coral Drift — Vivid",
+  "description": "Coral-orange and cyan blurred hexagons drifting across a slightly clearer toolbar. Same original artwork; only the toolbar overlay is lighter.",
+  "theme": {
+    "images": {
+      "additional_backgrounds": [
+        "images/drift.svg",
+        "images/1.png"
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "right top",
+        "right top"
+      ],
+      "additional_backgrounds_tiling": [
+        "repeat-x",
+        "repeat"
+      ],
+      "color_scheme": "auto",
+      "content_color_scheme": "auto",
+      "backgrounds_area": "top_toolbars"
+    },
+    "colors": {
+      "toolbar": "rgba(251, 251, 251, 0.66)",
+      "toolbar_text": "rgb(0, 0, 0)",
+      "frame": "rgb(251, 251, 251)",
+      "tab_background_text": "rgb(0, 0, 0)",
+      "toolbar_field": "rgba(255, 255, 255, 0.57)",
+      "toolbar_field_text": "rgb(0, 0, 0)",
+      "tab_line": "rgba(255, 255, 255, 0.39)",
+      "sidebar": "rgb(247, 251, 250)",
+      "sidebar_text": "rgb(18, 34, 33)",
+      "sidebar_border": "rgba(20, 80, 80, 0.12)",
+      "sidebar_highlight": "rgba(20, 140, 140, 0.14)",
+      "sidebar_highlight_text": "rgb(10, 40, 40)"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{9f2c7a51-6d4e-4b8a-9c3f-2e7d1a5b8c40}"
+    }
+  },
+  "icons": {
+    "48": "images/icon48.png",
+    "96": "images/icon96.png",
+    "128": "images/icon128.png"
+  },
+  "dark_theme": {
+    "images": {
+      "additional_backgrounds": [
+        "images/dark-drift.svg",
+        "images/dark-pattern.jpg"
+      ]
+    },
+    "properties": {
+      "additional_backgrounds_alignment": [
+        "right top",
+        "right top"
+      ],
+      "additional_backgrounds_tiling": [
+        "repeat-x",
+        "repeat"
+      ],
+      "backgrounds_area": "window",
+      "color_scheme": "dark",
+      "content_color_scheme": "dark"
+    },
+    "colors": {
+      "toolbar": "rgba(0, 0, 0, 0.5)",
+      "toolbar_text": "rgb(255, 255, 255)",
+      "frame": "rgb(63, 60, 60)",
+      "tab_background_text": "rgb(255, 255, 255)",
+      "toolbar_field": "rgba(0, 0, 0, 0.42)",
+      "toolbar_field_text": "rgb(255, 255, 255)",
+      "tab_line": "rgb(0, 0, 0)",
+      "popup": "rgba(28, 28, 28, 0.91)",
+      "popup_text": "rgb(255, 255, 255)",
+      "icons_attention": "rgb(255, 69, 0)",
+      "tab_loading": "rgb(0, 0, 0)",
+      "frame_inactive": "rgb(50, 48, 48)",
+      "toolbar_field_focus": "rgba(0, 0, 0, 0.6)",
+      "toolbar_field_text_focus": "rgb(255, 255, 255)",
+      "toolbar_field_border": "rgba(255, 255, 255, 0.12)",
+      "toolbar_bottom_separator": "rgba(0, 0, 0, 0.5)",
+      "popup_border": "rgb(60, 60, 60)",
+      "popup_highlight": "rgba(255, 255, 255, 0.15)",
+      "popup_highlight_text": "rgb(255, 255, 255)",
+      "sidebar": "rgb(32, 32, 34)",
+      "sidebar_text": "rgb(240, 240, 240)",
+      "sidebar_border": "rgb(20, 20, 20)",
+      "sidebar_highlight": "rgba(255, 255, 255, 0.15)",
+      "sidebar_highlight_text": "rgb(255, 255, 255)",
+      "ntp_background": "rgb(28, 27, 30)",
+      "ntp_text": "rgb(240, 240, 240)",
+      "tab_selected": "rgba(0, 0, 0, 0.5)",
+      "button_background_hover": "rgba(255, 255, 255, 0.12)",
+      "button_background_active": "rgba(255, 255, 255, 0.22)"
+    }
+  }
+}
