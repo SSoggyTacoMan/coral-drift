@@ -8,6 +8,22 @@ The theme includes automatic dark mode: in dark system mode it switches to
 a dark variant built from Docmine17's original "[Blur] Blurred Hexagons"
 artwork. The drift now runs at 1 px steps (~43 fps) with the same 43 px/s speed, and the light sidebar uses a soft teal-white with teal highlights. A vertical-tabs userChrome fix is included.
 
+## Build
+
+    python3 scripts/build.py
+
+This packages `src/` into `dist/Coral-Drift.xpi` and builds the vivid variant
+from `src/` plus `variants/vivid/manifest.json`.
+
+## Project layout
+
+- `src/` — default theme (light + automatic dark, smooth 1 px drift)
+- `variants/vivid/` — vivid manifest (66% toolbar overlay)
+- `userchrome/` + `install-userchrome.sh` — permanent light-mode install with
+  the vertical-tabs sidebar fix
+- `assets/source/` — original Docmine17 artwork used to derive the strips
+- `dist/` — built 1.5 XPIs
+
 ## Credits
 
 - Light artwork: "[Blur][White] LightOrange & Cyan" by Docmine17, CC BY-SA 3.0.
