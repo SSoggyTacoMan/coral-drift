@@ -18,3 +18,25 @@ artwork. The drift now runs at 1 px steps (~43 fps) with the same 43 px/s speed,
 ## License
 
 The adaptation is licensed CC BY-SA 4.0. See `LICENSE` and `CREDITS.md`.
+
+
+## Install
+
+### From AMO
+
+The theme is submitted as **Coral Drift**:
+https://addons.mozilla.org/en-US/firefox/addon/coral-drift/
+
+### Local XPI
+
+Load `dist/Coral-Drift.xpi` temporarily via `about:debugging`, or sign it on AMO.
+
+### Permanent no-signing install
+
+This swaps only the background image of Docmine17's original light theme and
+adds a vertical-tabs sidebar fix:
+
+    ./install-userchrome.sh
+
+Then activate the original "[Blur][White] LightOrange & Cyan" theme and restart
+Firefox. Use `./uninstall-userchrome.sh` to remove it.
