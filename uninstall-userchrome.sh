@@ -39,12 +39,15 @@ sidebar_start = "/* >>> Coral Drift vertical tabs fix >>> */"
 sidebar_end = "/* <<< Coral Drift vertical tabs fix <<< */"
 combined_start = "/* >>> Coral Drift light mode (animation + sidebar) >>> */"
 combined_end = "/* <<< Coral Drift light mode (animation + sidebar) <<< */"
+light_start = "/* >>> Coral Drift light-mode sidebar >>> */"
+light_end = "/* <<< Coral Drift light-mode sidebar <<< */"
 css = chrome / "userChrome.css"
 old = css.read_text(encoding="utf-8")
 for s, e in [
     (start, end),
     (sidebar_start, sidebar_end),
     (combined_start, combined_end),
+    (light_start, light_end),
 ]:
     old = re.sub(re.escape(s) + r".*?" + re.escape(e) + r"\n?", "", old, flags=re.S)
 old = old.strip()

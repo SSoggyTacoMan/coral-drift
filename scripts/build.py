@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Coral Drift theme XPIs from src/ and variants/vivid/."""
+"""Build the Coral Drift theme XPI from src/."""
 from __future__ import annotations
 
-import shutil
-import tempfile
 import zipfile
 from pathlib import Path
 
@@ -25,15 +23,7 @@ def zip_dir(src: Path, out: Path) -> None:
 
 def main() -> None:
     zip_dir(ROOT / "src", DIST / "Coral-Drift.xpi")
-    with tempfile.TemporaryDirectory() as tmp:
-        build_src = Path(tmp) / "src"
-        shutil.copytree(ROOT / "src", build_src)
-        shutil.copyfile(
-            ROOT / "variants" / "vivid" / "manifest.json",
-            build_src / "manifest.json",
-        )
-        zip_dir(build_src, DIST / "Coral-Drift-Vivid.xpi")
-    print("Built dist/Coral-Drift.xpi and dist/Coral-Drift-Vivid.xpi")
+    print("Built dist/Coral-Drift.xpi")
 
 
 if __name__ == "__main__":

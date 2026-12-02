@@ -80,16 +80,11 @@ import re
 import sys
 
 chrome = pathlib.Path(sys.argv[1])
-svg = (chrome / "drift.svg").as_uri()
-png = (chrome / "1.png").as_uri()
-start = "/* >>> Coral Drift light mode (animation + sidebar) >>> */"
-end = "/* <<< Coral Drift light mode (animation + sidebar) <<< */"
+start = "/* >>> Coral Drift light-mode sidebar >>> */"
+end = "/* <<< Coral Drift light-mode sidebar <<< */"
 block = f"""{start}
 @media (prefers-color-scheme: light) {{
   :root {{
-    --lwt-additional-images: url("{svg}"), url("{png}") !important;
-    --lwt-background-tiling: repeat-x, repeat !important;
-    --lwt-background-alignment: right top, right top !important;
     --sidebar-text-color: #122221 !important;
     --lwt-sidebar-text-color: #122221 !important;
     --lwt-sidebar-background-color: #f7fbfa !important;
@@ -98,25 +93,33 @@ block = f"""{start}
     --lwt-sidebar-highlight-text-color: #0a2828 !important;
     --lwt-text-color: #122221 !important;
   }}
-  #sidebar-container,
+  #sidebar-container {{
+    background-color: #f7fbfa !important;
+    background-image: linear-gradient(150deg, #ffe0cf 0%, #f6d9eb 30%, #d6f4f1 65%, #c8eefb 100%) !important;
+    background-size: 220% 220% !important;
+    animation: coral-drift-sidebar 32s ease-in-out infinite !important;
+  }}
   sidebar-main,
   #vertical-tabs {{
-    background-color: #f7fbfa !important;
+    background: transparent !important;
   }}
+}}
+@keyframes coral-drift-sidebar {{
+  0% {{ background-position: 0% 50%; }}
+  50% {{ background-position: 100% 50%; }}
+  100% {{ background-position: 0% 50%; }}
 }}
 {end}
 """
 css = chrome / "userChrome.css"
 old = css.read_text(encoding="utf-8") if css.exists() else ""
-old_image_start = "/* >>> LightOrange & Cyan animated toolbar >>> */"
-old_image_end = "/* <<< LightOrange & Cyan animated toolbar <<< */"
-old_sidebar_start = "/* >>> Coral Drift vertical tabs fix >>> */"
-old_sidebar_end = "/* <<< Coral Drift vertical tabs fix <<< */"
-for s, e in [
+markers = [
     (start, end),
-    (old_image_start, old_image_end),
-    (old_sidebar_start, old_sidebar_end),
-]:
+    ("/* >>> Coral Drift light mode (animation + sidebar) >>> */", "/* <<< Coral Drift light mode (animation + sidebar) <<< */"),
+    ("/* >>> LightOrange & Cyan animated toolbar >>> */", "/* <<< LightOrange & Cyan animated toolbar <<< */"),
+    ("/* >>> Coral Drift vertical tabs fix >>> */", "/* <<< Coral Drift vertical tabs fix <<< */"),
+]
+for s, e in markers:
     old = re.sub(re.escape(s) + r".*?" + re.escape(e) + r"\n?", "", old, flags=re.S)
 css.write_text(old.rstrip() + ("\n\n" if old.strip() else "") + block, encoding="utf-8")
 PY
@@ -149,11 +152,11 @@ if [ -n "$BACKUPS" ]; then
 fi
 
 if grep -q "extensions.activeThemeID\", \"$ORIGINAL_THEME_ID\"" "$PROFILE/prefs.js" 2>/dev/null; then
-  echo "Active theme: Docmine17's original LightOrange & Cyan. Good."
+  echo "Active theme: Docmine17's original LightOrange & Cyan. The CSS adds the sidebar fix only."
 else
-  echo "Warning: the original LightOrange & Cyan theme does not appear to be active."
-  echo "The CSS will still force the animated light strip, but its colours come from"
-  echo "whichever theme is active. Activate the original light theme for the exact look."
+  echo "Note: the CSS only adds the light-mode vertical-tabs sidebar fix."
+  echo "The Coral Drift theme supplies the animated light/dark artwork itself."
+  echo "Activate Coral Drift 1.5/1.6 for the full theme."
 fi
 echo
 if pgrep -f "/Firefox.app/Contents/MacOS/firefox" >/dev/null 2>&1; then

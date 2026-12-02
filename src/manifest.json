@@ -1,6 +1,6 @@
 {
   "manifest_version": 2,
-  "version": "1.5",
+  "version": "1.6",
   "name": "Coral Drift",
   "description": "Coral-orange and cyan blurred hexagons drifting across the toolbar. An animated light theme based on Docmine17's original artwork; only the strip moves.",
   "theme": {
@@ -24,7 +24,7 @@
       "backgrounds_area": "top_toolbars"
     },
     "colors": {
-      "toolbar": "rgba(251, 251, 251, 0.74)",
+      "toolbar": "rgba(251, 251, 251, 0.66)",
       "toolbar_text": "rgb(0, 0, 0)",
       "frame": "rgb(251, 251, 251)",
       "tab_background_text": "rgb(0, 0, 0)",
@@ -62,11 +62,15 @@
       ],
       "additional_backgrounds_tiling": [
         "repeat-x",
-        "repeat"
+        "no-repeat"
       ],
       "backgrounds_area": "window",
       "color_scheme": "dark",
-      "content_color_scheme": "dark"
+      "content_color_scheme": "dark",
+      "additional_backgrounds_size": [
+        "auto",
+        "cover"
+      ]
     },
     "colors": {
       "toolbar": "rgba(0, 0, 0, 0.5)",
