@@ -102,19 +102,37 @@ block = f"""{start}
   sidebar-main,
   #vertical-tabs,
   #tabbrowser-tabs,
-  #tabbrowser-arrowscrollbox {{
+  #tabbrowser-arrowscrollbox,
+  #pinned-tabs-container {{
     background: transparent !important;
     background-image: none !important;
   }}
+  #vertical-pinned-tabs-splitter {{
+    background: transparent !important;
+    border: 0 !important;
+  }}
 }}
 @media (prefers-color-scheme: dark) {{
-  #sidebar-container,
+  #sidebar-container {{
+    background-color: #202022 !important;
+    background-image:
+      radial-gradient(ellipse 120% 80% at 10% 0%, rgba(214, 98, 122, 0.35) 0%, rgba(214, 98, 122, 0) 60%),
+      radial-gradient(ellipse 120% 80% at 90% 45%, rgba(31, 150, 150, 0.28) 0%, rgba(31, 150, 150, 0) 60%),
+      linear-gradient(160deg, #2c1f2a 0%, #242431 45%, #1e2d2f 100%) !important;
+    background-size: 160% 160% !important;
+    animation: coral-drift-sidebar 32s ease-in-out infinite !important;
+  }}
   sidebar-main,
   #vertical-tabs,
   #tabbrowser-tabs,
-  #tabbrowser-arrowscrollbox {{
+  #tabbrowser-arrowscrollbox,
+  #pinned-tabs-container {{
     background: transparent !important;
     background-image: none !important;
+  }}
+  #vertical-pinned-tabs-splitter {{
+    background: transparent !important;
+    border: 0 !important;
   }}
 }}
 @keyframes coral-drift-sidebar {{
