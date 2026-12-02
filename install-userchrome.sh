@@ -100,8 +100,21 @@ block = f"""{start}
     animation: coral-drift-sidebar 32s ease-in-out infinite !important;
   }}
   sidebar-main,
-  #vertical-tabs {{
+  #vertical-tabs,
+  #tabbrowser-tabs,
+  #tabbrowser-arrowscrollbox {{
     background: transparent !important;
+    background-image: none !important;
+  }}
+}}
+@media (prefers-color-scheme: dark) {{
+  #sidebar-container,
+  sidebar-main,
+  #vertical-tabs,
+  #tabbrowser-tabs,
+  #tabbrowser-arrowscrollbox {{
+    background: transparent !important;
+    background-image: none !important;
   }}
 }}
 @keyframes coral-drift-sidebar {{
