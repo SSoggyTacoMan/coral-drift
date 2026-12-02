@@ -95,8 +95,8 @@ block = f"""{start}
   }}
   #sidebar-container {{
     background-color: #f7fbfa !important;
-    background-image: linear-gradient(150deg, #ffe0cf 0%, #f6d9eb 30%, #d6f4f1 65%, #c8eefb 100%) !important;
-    background-size: 220% 220% !important;
+    background-image: linear-gradient(155deg, #ffd2bb 0%, #f3d4ef 32%, #c9f5ef 68%, #c4edfc 100%) !important;
+    background-size: 160% 160% !important;
     animation: coral-drift-sidebar 32s ease-in-out infinite !important;
   }}
   sidebar-main,
