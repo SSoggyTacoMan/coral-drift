@@ -82,42 +82,43 @@ import sys
 chrome = pathlib.Path(sys.argv[1])
 svg = (chrome / "drift.svg").as_uri()
 png = (chrome / "1.png").as_uri()
-start = "/* >>> LightOrange & Cyan animated toolbar >>> */"
-end = "/* <<< LightOrange & Cyan animated toolbar <<< */"
+start = "/* >>> Coral Drift light mode (animation + sidebar) >>> */"
+end = "/* <<< Coral Drift light mode (animation + sidebar) <<< */"
 block = f"""{start}
-:root {{
-  --lwt-additional-images: url("{svg}"), url("{png}") !important;
-  --lwt-background-tiling: repeat-x, repeat !important;
-  --lwt-background-alignment: right top, right top !important;
+@media (prefers-color-scheme: light) {{
+  :root {{
+    --lwt-additional-images: url("{svg}"), url("{png}") !important;
+    --lwt-background-tiling: repeat-x, repeat !important;
+    --lwt-background-alignment: right top, right top !important;
+    --sidebar-text-color: #122221 !important;
+    --lwt-sidebar-text-color: #122221 !important;
+    --lwt-sidebar-background-color: #f7fbfa !important;
+    --lwt-sidebar-border-color: rgba(20, 80, 80, 0.12) !important;
+    --lwt-sidebar-highlight-background-color: rgba(20, 140, 140, 0.14) !important;
+    --lwt-sidebar-highlight-text-color: #0a2828 !important;
+    --lwt-text-color: #122221 !important;
+  }}
+  #sidebar-container,
+  sidebar-main,
+  #vertical-tabs {{
+    background-color: #f7fbfa !important;
+  }}
 }}
 {end}
 """
-sidebar_start = "/* >>> Coral Drift vertical tabs fix >>> */"
-sidebar_end = "/* <<< Coral Drift vertical tabs fix <<< */"
-sidebar_block = f"""{sidebar_start}
-#sidebar-container,
-sidebar-main,
-#vertical-tabs {{
-  background-color: #f7fbfa !important;
-}}
-:root {{
-  --sidebar-text-color: #122221 !important;
-  --lwt-sidebar-text-color: #122221 !important;
-  --lwt-sidebar-background-color: #f7fbfa !important;
-  --lwt-sidebar-border-color: rgba(20, 80, 80, 0.12) !important;
-  --lwt-sidebar-highlight-background-color: rgba(20, 140, 140, 0.14) !important;
-  --lwt-sidebar-highlight-text-color: #0a2828 !important;
-  --lwt-text-color: #122221 !important;
-}}
-{sidebar_end}
-"""
 css = chrome / "userChrome.css"
 old = css.read_text(encoding="utf-8") if css.exists() else ""
-pattern = re.escape(start) + r".*?" + re.escape(end) + r"\n?"
-old = re.sub(pattern, "", old, flags=re.S)
-sidebar_pattern = re.escape(sidebar_start) + r".*?" + re.escape(sidebar_end) + r"\n?"
-old = re.sub(sidebar_pattern, "", old, flags=re.S)
-css.write_text(old.rstrip() + ("\n\n" if old.strip() else "") + block + "\n" + sidebar_block, encoding="utf-8")
+old_image_start = "/* >>> LightOrange & Cyan animated toolbar >>> */"
+old_image_end = "/* <<< LightOrange & Cyan animated toolbar <<< */"
+old_sidebar_start = "/* >>> Coral Drift vertical tabs fix >>> */"
+old_sidebar_end = "/* <<< Coral Drift vertical tabs fix <<< */"
+for s, e in [
+    (start, end),
+    (old_image_start, old_image_end),
+    (old_sidebar_start, old_sidebar_end),
+]:
+    old = re.sub(re.escape(s) + r".*?" + re.escape(e) + r"\n?", "", old, flags=re.S)
+css.write_text(old.rstrip() + ("\n\n" if old.strip() else "") + block, encoding="utf-8")
 PY
 
 python3 - "$PROFILE" <<'PY'

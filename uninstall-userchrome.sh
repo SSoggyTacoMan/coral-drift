@@ -37,12 +37,17 @@ start = "/* >>> LightOrange & Cyan animated toolbar >>> */"
 end = "/* <<< LightOrange & Cyan animated toolbar <<< */"
 sidebar_start = "/* >>> Coral Drift vertical tabs fix >>> */"
 sidebar_end = "/* <<< Coral Drift vertical tabs fix <<< */"
+combined_start = "/* >>> Coral Drift light mode (animation + sidebar) >>> */"
+combined_end = "/* <<< Coral Drift light mode (animation + sidebar) <<< */"
 css = chrome / "userChrome.css"
 old = css.read_text(encoding="utf-8")
-pattern = re.escape(start) + r".*?" + re.escape(end) + r"\n?"
-old = re.sub(pattern, "", old, flags=re.S)
-sidebar_pattern = re.escape(sidebar_start) + r".*?" + re.escape(sidebar_end) + r"\n?"
-old = re.sub(sidebar_pattern, "", old, flags=re.S).strip()
+for s, e in [
+    (start, end),
+    (sidebar_start, sidebar_end),
+    (combined_start, combined_end),
+]:
+    old = re.sub(re.escape(s) + r".*?" + re.escape(e) + r"\n?", "", old, flags=re.S)
+old = old.strip()
 css.write_text(old + ("\n" if old else ""), encoding="utf-8")
 print(f"Backup: {chrome}/userChrome.css.bak-{sys.argv[2]}")
 PY

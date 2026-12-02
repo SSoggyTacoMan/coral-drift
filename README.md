@@ -49,8 +49,10 @@ Load `dist/Coral-Drift.xpi` temporarily via `about:debugging`, or sign it on AMO
 
 ### Permanent no-signing install
 
-This swaps only the background image of Docmine17's original light theme and
-adds a vertical-tabs sidebar fix:
+This is the light-mode-only setup: it swaps the background image of Docmine17's
+original light theme, tints the vertical-tabs sidebar, and scopes all overrides
+to `prefers-color-scheme: light` so the 1.5 theme's dark variant is not
+overridden in dark mode:
 
     ./install-userchrome.sh
 
