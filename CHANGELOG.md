@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8 — Sunset-style light mode
+
+- Light mode rebuilt like Sunset Ambience: vivid blurred hexagons in Docmine17's
+  light orange / cyan palette fill the whole window behind the toolbar and
+  vertical tabs, with a translucent toolbar and white text.
+- The original light strip drifts across the top in full colour and fades
+  into the hexagons; no more washed-out pastel surface.
+
 ## 1.7 — one seamless surface
 
 - Art covers the whole window (`backgrounds_area: window`), like Sunset

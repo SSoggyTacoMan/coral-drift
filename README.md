@@ -8,9 +8,9 @@ The theme includes automatic dark mode: in dark system mode it switches to
 a dark variant built from Docmine17's original "[Blur] Blurred Hexagons"
 artwork.
 
-Since 1.7 the art covers the whole window, the way Sunset Ambience does: the
-toolbar, pinned tabs and vertical-tabs sidebar share one seamless animated
-surface. No userChrome.css is needed any more.
+Since 1.8 light mode is built like Sunset Ambience: vivid blurred hexagons in
+the light orange / cyan palette cover the whole window, so the toolbar, pinned
+tabs and vertical-tabs sidebar share one seamless animated surface. No userChrome.css is needed any more.
 
 ## Build
 

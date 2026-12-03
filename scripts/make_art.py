@@ -31,7 +31,7 @@ import io
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "assets" / "source"
@@ -88,40 +88,74 @@ def drift_svg(rgba: np.ndarray, duration_s: float) -> str:
 """
 
 
+# Docmine17's light-art palette, sampled from assets/source/light-strip.png and
+# ordered cool -> warm. Noise values map through it like Sunset's warm/teal blobs.
+LIGHT_PALETTE = [
+    (0.00, (24, 70, 110)),    # deep teal
+    (0.25, (30, 130, 135)),   # teal
+    (0.42, (40, 165, 145)),   # cyan
+    (0.52, (150, 130, 140)),  # mauve
+    (0.62, (228, 150, 120)),  # peach-coral
+    (0.80, (233, 160, 75)),   # light orange
+    (0.92, (222, 125, 45)),   # orange
+    (1.00, (238, 198, 128)),  # gold
+]
+
+
+def palette_map(t: np.ndarray) -> np.ndarray:
+    out = np.zeros(t.shape + (3,))
+    for (p0, c0), (p1, c1) in zip(LIGHT_PALETTE, LIGHT_PALETTE[1:]):
+        k = np.clip((t - p0) / (p1 - p0), 0.0, 1.0)[..., None]
+        inside = ((t >= p0) & (t <= p1))[..., None]
+        out = np.where(inside, np.array(c0) * (1 - k) + np.array(c1) * k, out)
+    return out
+
+
+def smooth_noise(w: int, h: int, scale: float, rng: np.random.Generator) -> np.ndarray:
+    """Low-frequency noise in 0..1 (gaussian-blurred white noise, contrast-stretched)."""
+    small = (max(int(w / scale), 2), max(int(h / scale), 2))
+    field = Image.fromarray((rng.random((small[1], small[0])) * 255).astype(np.uint8))
+    field = field.resize((w, h), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(scale / 3))
+    f = np.asarray(field, dtype=np.float64)
+    lo, hi = np.percentile(f, 2), np.percentile(f, 98)
+    return np.clip((f - lo) / (hi - lo), 0.0, 1.0)
+
+
+def blurred_hexagons(w: int, h: int, radius: float, seed: int) -> Image.Image:
+    """Sunset-style backdrop: a grid of small hexagons, each coloured from noise
+    through the light palette, then softly blurred."""
+    rng = np.random.default_rng(seed)
+    noise = 0.7 * smooth_noise(w, h, 150, rng) + 0.3 * smooth_noise(w, h, 55, rng)
+    # Rank-equalise so cool (navy/teal/cyan) and warm (peach/orange/gold) cover
+    # about the same area, like Sunset's coral/teal balance.
+    noise = noise.ravel().argsort().argsort().reshape(noise.shape) / (noise.size - 1)
+    img = Image.new("RGB", (w, h))
+    draw = ImageDraw.Draw(img)
+    dx, dy = np.sqrt(3) * radius, 1.5 * radius
+    corners = [(np.cos(np.pi / 6 + k * np.pi / 3), np.sin(np.pi / 6 + k * np.pi / 3)) for k in range(6)]
+    for row in range(int(h / dy) + 2):
+        for col in range(int(w / dx) + 2):
+            cx = col * dx + (dx / 2 if row % 2 else 0)
+            cy = row * dy
+            t = noise[min(int(cy), h - 1), min(int(cx), w - 1)] + rng.normal(0, 0.035)
+            colour = tuple(int(v) for v in palette_map(np.array(np.clip(t, 0, 1))))
+            draw.polygon([(cx + radius * x, cy + radius * y) for x, y in corners], fill=colour)
+    return img.filter(ImageFilter.GaussianBlur(radius * 0.7))
+
+
 def build_light() -> None:
     art = np.asarray(Image.open(SRC / "light-strip.png").convert("RGB"), dtype=np.float64)
     height, width = art.shape[:2]                     # 3840 x 160
 
-    strip = lighten(make_periodic(art, ramp=240))
-    alpha = bottom_fade(height, solid=96)[:, None, None] * 255.0
+    # The original strip, full colour, fading into the hexagon backdrop below.
+    strip = make_periodic(art, ramp=240)
+    alpha = bottom_fade(height, solid=80)[:, None, None] * 255.0
     rgba = np.concatenate([strip, np.broadcast_to(alpha, (height, width, 1))], axis=2)
     (OUT / "drift.svg").write_text(drift_svg(rgba, width / SPEED_PX_PER_S), encoding="utf-8")
 
-    # Backdrop: mirrored so its top matches the strip's bottom, then stretched
-    # to window proportions and blurred into a soft wash. Lightened like the strip.
-    mirrored = Image.fromarray(np.clip(art, 0, 255).astype(np.uint8)).transpose(
-        Image.Transpose.FLIP_TOP_BOTTOM
-    )
-    backdrop = mirrored.resize((1600, 1000), Image.Resampling.BICUBIC)
-    backdrop = np.asarray(backdrop.filter(ImageFilter.GaussianBlur(28)), dtype=np.float64)
-    # Lightened, the art alone turns muddy (its dark-brown bottom rows dominate),
-    # and the sidebar only ever sees its teal left edge. So the base is a soft
-    # diagonal wash in the art's own pastel tones (peach -> lavender -> mint ->
-    # sky, the 1.6 sidebar palette), with 30% of the art mixed in for texture.
-    h, w = backdrop.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
-    angle = np.deg2rad(155 - 90)                     # CSS 155deg, top-left to bottom-right
-    pos = xx / w * np.sin(angle) * (w / h) + yy / h * np.cos(angle)
-    pos = (pos - pos.min()) / (pos.max() - pos.min())
-    stops = [(0.00, (255, 210, 187)), (0.32, (243, 212, 239)),
-             (0.68, (201, 245, 239)), (1.00, (196, 237, 252))]
-    wash = np.zeros_like(backdrop)
-    for (p0, c0), (p1, c1) in zip(stops, stops[1:]):
-        t = np.clip((pos - p0) / (p1 - p0), 0.0, 1.0)[..., None]
-        inside = ((pos >= p0) & (pos <= p1))[..., None]
-        wash = np.where(inside, np.array(c0) * (1 - t) + np.array(c1) * t, wash)
-    light = 0.7 * wash + 0.3 * lighten(backdrop)
-    Image.fromarray(np.clip(light + 0.5, 0, 255).astype(np.uint8)).save(
+    # Darkened slightly so white tab text stays readable on the light-orange blobs.
+    hexes = np.asarray(blurred_hexagons(1940, 1008, radius=19, seed=17), dtype=np.float64) * 0.86
+    Image.fromarray(np.clip(hexes + 0.5, 0, 255).astype(np.uint8)).save(
         OUT / "backdrop.jpg", "JPEG", quality=90, optimize=True, progressive=True
     )
 
