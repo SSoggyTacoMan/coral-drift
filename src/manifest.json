@@ -1,13 +1,13 @@
 {
   "manifest_version": 2,
-  "version": "1.6",
+  "version": "1.7",
   "name": "Coral Drift",
-  "description": "Coral-orange and cyan blurred hexagons drifting across the toolbar. An animated light theme based on Docmine17's original artwork; only the strip moves.",
+  "description": "Coral-orange and cyan blurred hexagons drifting across the window. An animated light theme based on Docmine17's original artwork, with an automatic dark variant. Toolbar and vertical tabs share one seamless animated surface.",
   "theme": {
     "images": {
       "additional_backgrounds": [
         "images/drift.svg",
-        "images/1.png"
+        "images/backdrop.jpg"
       ]
     },
     "properties": {
@@ -17,25 +17,31 @@
       ],
       "additional_backgrounds_tiling": [
         "repeat-x",
-        "repeat"
+        "no-repeat"
       ],
       "color_scheme": "auto",
       "content_color_scheme": "auto",
-      "backgrounds_area": "top_toolbars"
+      "backgrounds_area": "window",
+      "additional_backgrounds_size": [
+        "auto",
+        "cover"
+      ]
     },
     "colors": {
-      "toolbar": "rgba(251, 251, 251, 0.66)",
+      "toolbar": "rgba(251, 251, 251, 0)",
       "toolbar_text": "rgb(0, 0, 0)",
       "frame": "rgb(251, 251, 251)",
       "tab_background_text": "rgb(0, 0, 0)",
       "toolbar_field": "rgba(255, 255, 255, 0.57)",
       "toolbar_field_text": "rgb(0, 0, 0)",
-      "tab_line": "rgba(255, 255, 255, 0.39)",
+      "tab_line": "rgba(255, 255, 255, 0)",
       "sidebar": "rgb(247, 251, 250)",
       "sidebar_text": "rgb(18, 34, 33)",
       "sidebar_border": "rgba(20, 80, 80, 0.12)",
       "sidebar_highlight": "rgba(20, 140, 140, 0.14)",
-      "sidebar_highlight_text": "rgb(10, 40, 40)"
+      "sidebar_highlight_text": "rgb(10, 40, 40)",
+      "toolbar_bottom_separator": "rgba(0, 0, 0, 0)",
+      "tab_selected": "rgba(255, 255, 255, 0.62)"
     }
   },
   "browser_specific_settings": {
