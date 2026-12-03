@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9 — balanced light, Sunset dark
+
+- Light mode rebalanced: about a third of the hexagons are light orange /
+  coral, the rest teal and cyan (1.8 was close to half and half).
+- Dark mode now looks like Sunset Ambience: teal, purple and pink blurred
+  hexagons over the whole window, built the same way as light mode (the
+  drifting strip is cut from the tiling pattern, so top and sidebar are one
+  texture). The pattern is generated from Sunset's colours; no Sunset artwork
+  is included.
+
 ## 1.8 — Sunset-style light mode
 
 - Light mode rebuilt like Sunset Ambience: vivid blurred hexagons in Docmine17's

@@ -6,23 +6,20 @@ Needs Pillow and numpy (dev-only; the XPI build in build.py does not):
     python3 -m venv .venv && .venv/bin/pip install pillow numpy
     .venv/bin/python scripts/make_art.py
 
-Why the images look the way they do
------------------------------------
+How it works (Sunset Ambience's setup)
+-------------------------------------
 Firefox 161 paints a theme's images on <body> when ``backgrounds_area`` is
-"window". The vertical-tabs sidebar has no background of its own, so the
-sidebar and the toolbar sit on the *same* surface. Everything below follows
-from keeping that one surface seamless:
+"window", so the toolbar and the vertical-tabs sidebar share one surface.
 
-* The light art is pre-lightened by the same 66% white that the old toolbar
-  overlay used, and the toolbar colour becomes fully transparent. Toolbar and
-  sidebar then show identical pixels, so there is no edge between them.
-* Each strip fades to transparent at the bottom, over a full-window backdrop,
-  instead of ending at a hard 160 px (light) / 130 px (dark) line.
-* The light backdrop is the original strip mirrored vertically, stretched and
-  blurred, so its top continues the strip's bottom colours.
-* Each strip's last columns are ramped into its first column, so the loop
-  point never shows as a moving vertical line.
-* The drift is linear (continuous) instead of 1 px jumps.
+* Each mode has one seamlessly tiling tile of softly blurred hexagons
+  (``backdrop.jpg`` / ``dark-backdrop.jpg``), repeated over the window.
+* The drifting strip (``drift.svg`` / ``dark-drift.svg``) is that same tile's
+  top 130 rows, fading out at the bottom into the static tile, slid left by
+  exactly one tile width with a linear animation. Because the strip is the tile
+  itself, there is no seam, no colour jump between top and sidebar, and the
+  loop point never shows.
+* Light: Docmine17's light orange and cyan, about a third of hexagons warm.
+  Dark: Sunset Ambience's teal, purple and pink, evenly mixed.
 """
 from __future__ import annotations
 
@@ -34,23 +31,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "assets" / "source"
 OUT = ROOT / "src" / "images"
 
-LIGHT_WHITE = 0.66          # same strength as the former 66% toolbar overlay
-LIGHT_BASE = 251.0          # the theme's frame/toolbar white
 SPEED_PX_PER_S = 43.15      # unchanged drift speed (3840 px / 89 s)
-
-
-def make_periodic(rgb: np.ndarray, ramp: int) -> np.ndarray:
-    """Ramp the last `ramp` columns toward column 0 so the strip tiles cleanly."""
-    out = rgb.astype(np.float64).copy()
-    width = out.shape[1]
-    jump = out[:, :1, :] - out[:, -1:, :]           # per-row colour step at the wrap
-    t = np.linspace(0.0, 1.0, ramp + 1)[1:]          # 0 < t <= 1
-    t = t * t * (3 - 2 * t)                          # smoothstep
-    out[:, width - ramp:, :] += jump * t[None, :, None]
-    return out
 
 
 def bottom_fade(height: int, solid: int) -> np.ndarray:
@@ -58,10 +41,6 @@ def bottom_fade(height: int, solid: int) -> np.ndarray:
     rows = np.arange(height, dtype=np.float64)
     t = np.clip((rows - solid) / max(height - 1 - solid, 1), 0.0, 1.0)
     return 1.0 - t * t * (3 - 2 * t)
-
-
-def lighten(rgb: np.ndarray) -> np.ndarray:
-    return rgb * (1 - LIGHT_WHITE) + LIGHT_BASE * LIGHT_WHITE
 
 
 def png_data_uri(rgba: np.ndarray) -> str:
@@ -102,9 +81,26 @@ LIGHT_PALETTE = [
 ]
 
 
-def palette_map(t: np.ndarray) -> np.ndarray:
+WARM_START = 0.52            # palette position where cool turns warm (mauve)
+WARM_SHARE = 0.33            # share of hexagons that land warm (1.8 was ~0.48)
+
+
+# Sunset Ambience's palette (teal -> purple -> pink -> coral), sampled from its
+# pattern along the teal-to-pink axis. Only the colours are reused; the pixels
+# are generated here, so no Sunset artwork is included.
+DARK_PALETTE = [
+    (0.00, (24, 86, 111)),    # teal
+    (0.25, (57, 83, 114)),    # blue-teal
+    (0.50, (101, 81, 114)),   # purple
+    (0.75, (154, 84, 112)),   # mauve-pink
+    (0.90, (195, 93, 107)),   # pink
+    (1.00, (213, 119, 95)),   # coral
+]
+
+
+def palette_map(t: np.ndarray, palette=LIGHT_PALETTE) -> np.ndarray:
     out = np.zeros(t.shape + (3,))
-    for (p0, c0), (p1, c1) in zip(LIGHT_PALETTE, LIGHT_PALETTE[1:]):
+    for (p0, c0), (p1, c1) in zip(palette, palette[1:]):
         k = np.clip((t - p0) / (p1 - p0), 0.0, 1.0)[..., None]
         inside = ((t >= p0) & (t <= p1))[..., None]
         out = np.where(inside, np.array(c0) * (1 - k) + np.array(c1) * k, out)
@@ -121,7 +117,8 @@ def periodic_noise(w: int, h: int, scale: float, rng: np.random.Generator) -> np
     return (field - field.min()) / (field.max() - field.min())
 
 
-def hexagon_pattern(cols: int, rows: int, dx: float, seed: int) -> np.ndarray:
+def hexagon_pattern(cols: int, rows: int, dx: float, seed: int, warm_share: float = WARM_SHARE,
+                    palette=LIGHT_PALETTE, gain: float = 0.86) -> np.ndarray:
     """Sunset-style tile: small hexagons coloured from tiling noise through the
     light palette, softly blurred. Tiles seamlessly in both directions.
 
@@ -136,6 +133,12 @@ def hexagon_pattern(cols: int, rows: int, dx: float, seed: int) -> np.ndarray:
     # Rank-equalise so cool (teal/cyan) and warm (peach/orange/gold) cover about
     # the same area, like Sunset's coral/teal balance.
     noise = noise.ravel().argsort().argsort().reshape(noise.shape) / (noise.size - 1)
+    # Piecewise-linear remap: the top `warm_share` of ranks land on the warm half
+    # of the palette (>= WARM_START), the rest spread over the full cool half.
+    cut = 1.0 - warm_share
+    noise = np.where(noise < cut,
+                     noise / cut * WARM_START,
+                     WARM_START + (noise - cut) / warm_share * (1.0 - WARM_START))
     jitter = rng.normal(0, 0.035, (rows, cols))
 
     margin = int(4 * radius)                          # room for the blur to wrap
@@ -148,43 +151,44 @@ def hexagon_pattern(cols: int, rows: int, dx: float, seed: int) -> np.ndarray:
             cy = row * dy
             r, c = row % rows, col % cols             # wrap: the tile repeats
             t = noise[int(cy) % h, int(cx) % w] + jitter[r, c]
-            colour = tuple(int(v) for v in palette_map(np.array(np.clip(t, 0, 1))))
+            colour = tuple(int(v) for v in palette_map(np.array(np.clip(t, 0, 1)), palette))
             draw.polygon([(margin + cx + radius * x, margin + cy + radius * y) for x, y in corners],
                          fill=colour)
     canvas = canvas.filter(ImageFilter.GaussianBlur(radius * 0.7))
     tile = np.asarray(canvas, dtype=np.float64)[margin:margin + h, margin:margin + w]
-    # Darkened slightly so white tab text stays readable on the light-orange blobs.
-    return tile * 0.86
+    # Light: darkened slightly so white tab text stays readable on light orange.
+    return tile * gain
 
 
-def build_light() -> None:
-    # 57 x 34 hexagons of 34 px pitch: a 1938 x 1001 tile, close to Sunset's 1940.
-    tile = hexagon_pattern(cols=57, rows=34, dx=34.0, seed=17)
+def write_surface(tile: np.ndarray, backdrop: str, drift: str) -> None:
+    """Save the static tile, and its own top rows as the drifting strip that
+    fades into it (Sunset's setup: top and sidebar are one texture)."""
     Image.fromarray(np.clip(tile + 0.5, 0, 255).astype(np.uint8)).save(
-        OUT / "backdrop.jpg", "JPEG", quality=90, optimize=True, progressive=True
+        OUT / backdrop, "JPEG", quality=90, optimize=True, progressive=True
     )
-
-    # The drifting strip is the tile's own top rows, fading into the static tile.
     height = 130
     strip = tile[:height]
     alpha = bottom_fade(height, solid=70)[:, None, None] * 255.0
     rgba = np.concatenate([strip, np.broadcast_to(alpha, (height, strip.shape[1], 1))], axis=2)
-    (OUT / "drift.svg").write_text(drift_svg(rgba, strip.shape[1] / SPEED_PX_PER_S), encoding="utf-8")
+    (OUT / drift).write_text(drift_svg(rgba, strip.shape[1] / SPEED_PX_PER_S), encoding="utf-8")
+
+
+def build_light() -> None:
+    # 57 x 34 hexagons of 34 px pitch: a 1938 x 1001 tile, close to Sunset's 1940.
+    write_surface(hexagon_pattern(cols=57, rows=34, dx=34.0, seed=17), "backdrop.jpg", "drift.svg")
 
 
 def build_dark() -> None:
-    art = np.asarray(Image.open(SRC / "dark-strip.png").convert("RGB"), dtype=np.float64)
-    height, width = art.shape[:2]                     # 1600 x 130
-    strip = make_periodic(art, ramp=200)
-    alpha = bottom_fade(height, solid=72)[:, None, None] * 255.0
-    rgba = np.concatenate([strip, np.broadcast_to(alpha, (height, width, 1))], axis=2)
-    (OUT / "dark-drift.svg").write_text(drift_svg(rgba, width / SPEED_PX_PER_S), encoding="utf-8")
+    # Sunset Ambience look: same tile geometry, its palette, evenly mixed.
+    tile = hexagon_pattern(cols=57, rows=34, dx=34.0, seed=29, warm_share=0.5,
+                           palette=DARK_PALETTE, gain=1.0)
+    write_surface(tile, "dark-backdrop.jpg", "dark-drift.svg")
 
 
 def main() -> None:
     build_light()
     build_dark()
-    for name in ("drift.svg", "backdrop.jpg", "dark-drift.svg"):
+    for name in ("drift.svg", "backdrop.jpg", "dark-drift.svg", "dark-backdrop.jpg"):
         print(f"{name}: {(OUT / name).stat().st_size // 1024} KiB")
 
 

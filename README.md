@@ -5,11 +5,11 @@ artwork. The light toolbar strip drifts sideways using an SVG animation, with
 the original colours and layout preserved.
 
 The theme includes automatic dark mode: in dark system mode it switches to
-a dark variant built from Docmine17's original "[Blur] Blurred Hexagons"
-artwork.
+a Sunset Ambience look (teal, purple and pink blurred hexagons), generated
+from the same colours as Docmine17's "[Blur] Blurred Hexagons" and Sunset.
 
-Since 1.8 light mode is built like Sunset Ambience: vivid blurred hexagons in
-the light orange / cyan palette cover the whole window, so the toolbar, pinned
+Since 1.8 both modes are built like Sunset Ambience: vivid blurred hexagons
+(light: teal and cyan with light orange accents) cover the whole window, so the toolbar, pinned
 tabs and vertical-tabs sidebar share one seamless animated surface. No userChrome.css is needed any more.
 
 ## Build
@@ -32,7 +32,7 @@ This packages `src/` into `dist/Coral-Drift.xpi`. To regenerate the images from
 ## Credits
 
 - Light artwork: "[Blur][White] LightOrange & Cyan" by Docmine17, CC BY-SA 3.0.
-- Dark artwork: "[Blur] Blurred Hexagons" by Docmine17, CC BY 3.0.
+- Dark colours: "[Blur] Blurred Hexagons" by Docmine17 (CC BY 3.0), as used in Sunset Ambience.
 - Animation technique inspired by "Sunset Ambience (Animated)" by nhemauer.
   No artwork from that theme is included.
 

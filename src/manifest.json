@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "version": "1.8",
+  "version": "1.9",
   "name": "Coral Drift",
-  "description": "Light orange and cyan blurred hexagons drifting across the whole window, Sunset Ambience style, from Docmine17's original artwork. Automatic dark variant. Toolbar and vertical tabs share one seamless animated surface.",
+  "description": "Light orange and cyan blurred hexagons drifting across the whole window, Sunset Ambience style, from Docmine17's original artwork. Dark mode switches to Sunset Ambience's teal, purple and pink. Toolbar and vertical tabs share one seamless animated surface.",
   "theme": {
     "images": {
       "additional_backgrounds": [
@@ -73,7 +73,7 @@
     "images": {
       "additional_backgrounds": [
         "images/dark-drift.svg",
-        "images/dark-pattern.jpg"
+        "images/dark-backdrop.jpg"
       ]
     },
     "properties": {
@@ -83,14 +83,14 @@
       ],
       "additional_backgrounds_tiling": [
         "repeat-x",
-        "no-repeat"
+        "repeat"
       ],
       "backgrounds_area": "window",
       "color_scheme": "dark",
       "content_color_scheme": "dark",
       "additional_backgrounds_size": [
         "auto",
-        "cover"
+        "auto"
       ]
     },
     "colors": {
