@@ -52,6 +52,10 @@ https://addons.mozilla.org/en-US/firefox/addon/coral-drift/
 
 Load `dist/Coral-Drift.xpi` temporarily via `about:debugging`, or install the signed 1.6 from AMO.
 
+Don't overwrite a loaded XPI in place (e.g. with `cp`): Firefox reads images from
+the file lazily and crashes when the file changed under it. `build.py` replaces it
+atomically; after a rebuild click **Reload** in `about:debugging`.
+
 ### Upgrading from 1.4–1.6
 
 Those versions shipped a userChrome.css sidebar fix. It now paints over the
