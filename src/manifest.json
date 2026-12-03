@@ -17,11 +17,11 @@
       ],
       "additional_backgrounds_tiling": [
         "repeat-x",
-        "no-repeat"
+        "repeat"
       ],
       "additional_backgrounds_size": [
         "auto",
-        "cover"
+        "auto"
       ],
       "backgrounds_area": "window",
       "color_scheme": "dark",

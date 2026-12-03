@@ -111,53 +111,65 @@ def palette_map(t: np.ndarray) -> np.ndarray:
     return out
 
 
-def smooth_noise(w: int, h: int, scale: float, rng: np.random.Generator) -> np.ndarray:
-    """Low-frequency noise in 0..1 (gaussian-blurred white noise, contrast-stretched)."""
-    small = (max(int(w / scale), 2), max(int(h / scale), 2))
-    field = Image.fromarray((rng.random((small[1], small[0])) * 255).astype(np.uint8))
-    field = field.resize((w, h), Image.Resampling.BICUBIC).filter(ImageFilter.GaussianBlur(scale / 3))
-    f = np.asarray(field, dtype=np.float64)
-    lo, hi = np.percentile(f, 2), np.percentile(f, 98)
-    return np.clip((f - lo) / (hi - lo), 0.0, 1.0)
+def periodic_noise(w: int, h: int, scale: float, rng: np.random.Generator) -> np.ndarray:
+    """Seamlessly tiling low-frequency noise in 0..1: white noise low-passed in
+    Fourier space, which wraps at the edges by construction."""
+    spectrum = np.fft.fft2(rng.standard_normal((h, w)))
+    fy = np.fft.fftfreq(h)[:, None]
+    fx = np.fft.fftfreq(w)[None, :]
+    field = np.real(np.fft.ifft2(spectrum * np.exp(-((fx**2 + fy**2) * (scale**2) * 2))))
+    return (field - field.min()) / (field.max() - field.min())
 
 
-def blurred_hexagons(w: int, h: int, radius: float, seed: int) -> Image.Image:
-    """Sunset-style backdrop: a grid of small hexagons, each coloured from noise
-    through the light palette, then softly blurred."""
+def hexagon_pattern(cols: int, rows: int, dx: float, seed: int) -> np.ndarray:
+    """Sunset-style tile: small hexagons coloured from tiling noise through the
+    light palette, softly blurred. Tiles seamlessly in both directions.
+
+    Like Sunset Ambience, the same tile is used for the whole window and for the
+    drifting strip on top, so the top and the sidebar are one texture.
+    """
+    radius = float(dx / np.sqrt(3))
+    dy = 1.5 * radius
+    w, h = int(round(cols * dx)), int(round(rows * dy))
     rng = np.random.default_rng(seed)
-    noise = 0.7 * smooth_noise(w, h, 150, rng) + 0.3 * smooth_noise(w, h, 55, rng)
-    # Rank-equalise so cool (navy/teal/cyan) and warm (peach/orange/gold) cover
-    # about the same area, like Sunset's coral/teal balance.
+    noise = 0.75 * periodic_noise(w, h, 260, rng) + 0.25 * periodic_noise(w, h, 90, rng)
+    # Rank-equalise so cool (teal/cyan) and warm (peach/orange/gold) cover about
+    # the same area, like Sunset's coral/teal balance.
     noise = noise.ravel().argsort().argsort().reshape(noise.shape) / (noise.size - 1)
-    img = Image.new("RGB", (w, h))
-    draw = ImageDraw.Draw(img)
-    dx, dy = np.sqrt(3) * radius, 1.5 * radius
+    jitter = rng.normal(0, 0.035, (rows, cols))
+
+    margin = int(4 * radius)                          # room for the blur to wrap
+    canvas = Image.new("RGB", (w + 2 * margin, h + 2 * margin))
+    draw = ImageDraw.Draw(canvas)
     corners = [(np.cos(np.pi / 6 + k * np.pi / 3), np.sin(np.pi / 6 + k * np.pi / 3)) for k in range(6)]
-    for row in range(int(h / dy) + 2):
-        for col in range(int(w / dx) + 2):
+    for row in range(-4, rows + 5):
+        for col in range(-4, cols + 5):
             cx = col * dx + (dx / 2 if row % 2 else 0)
             cy = row * dy
-            t = noise[min(int(cy), h - 1), min(int(cx), w - 1)] + rng.normal(0, 0.035)
+            r, c = row % rows, col % cols             # wrap: the tile repeats
+            t = noise[int(cy) % h, int(cx) % w] + jitter[r, c]
             colour = tuple(int(v) for v in palette_map(np.array(np.clip(t, 0, 1))))
-            draw.polygon([(cx + radius * x, cy + radius * y) for x, y in corners], fill=colour)
-    return img.filter(ImageFilter.GaussianBlur(radius * 0.7))
+            draw.polygon([(margin + cx + radius * x, margin + cy + radius * y) for x, y in corners],
+                         fill=colour)
+    canvas = canvas.filter(ImageFilter.GaussianBlur(radius * 0.7))
+    tile = np.asarray(canvas, dtype=np.float64)[margin:margin + h, margin:margin + w]
+    # Darkened slightly so white tab text stays readable on the light-orange blobs.
+    return tile * 0.86
 
 
 def build_light() -> None:
-    art = np.asarray(Image.open(SRC / "light-strip.png").convert("RGB"), dtype=np.float64)
-    height, width = art.shape[:2]                     # 3840 x 160
-
-    # The original strip, full colour, fading into the hexagon backdrop below.
-    strip = make_periodic(art, ramp=240)
-    alpha = bottom_fade(height, solid=80)[:, None, None] * 255.0
-    rgba = np.concatenate([strip, np.broadcast_to(alpha, (height, width, 1))], axis=2)
-    (OUT / "drift.svg").write_text(drift_svg(rgba, width / SPEED_PX_PER_S), encoding="utf-8")
-
-    # Darkened slightly so white tab text stays readable on the light-orange blobs.
-    hexes = np.asarray(blurred_hexagons(1940, 1008, radius=19, seed=17), dtype=np.float64) * 0.86
-    Image.fromarray(np.clip(hexes + 0.5, 0, 255).astype(np.uint8)).save(
+    # 57 x 34 hexagons of 34 px pitch: a 1938 x 1001 tile, close to Sunset's 1940.
+    tile = hexagon_pattern(cols=57, rows=34, dx=34.0, seed=17)
+    Image.fromarray(np.clip(tile + 0.5, 0, 255).astype(np.uint8)).save(
         OUT / "backdrop.jpg", "JPEG", quality=90, optimize=True, progressive=True
     )
+
+    # The drifting strip is the tile's own top rows, fading into the static tile.
+    height = 130
+    strip = tile[:height]
+    alpha = bottom_fade(height, solid=70)[:, None, None] * 255.0
+    rgba = np.concatenate([strip, np.broadcast_to(alpha, (height, strip.shape[1], 1))], axis=2)
+    (OUT / "drift.svg").write_text(drift_svg(rgba, strip.shape[1] / SPEED_PX_PER_S), encoding="utf-8")
 
 
 def build_dark() -> None:
