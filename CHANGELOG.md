@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7 — one seamless surface
+
+- Art covers the whole window (`backgrounds_area: window`), like Sunset
+  Ambience; toolbar and vertical tabs share one surface with no CSS needed.
+- Strips fade into a full-window backdrop: no hard line under the pinned tabs.
+- Loop edges smoothed (no moving vertical line in dark mode).
+- Continuous drift instead of 1 px steps.
+- userChrome sidebar fix retired; `uninstall-userchrome.sh` removes it.
+
 ## 1.5 — smoother drift and vertical-tab colours
 
 - Animation now advances in 1 px steps at roughly 43 fps instead of 2 px at

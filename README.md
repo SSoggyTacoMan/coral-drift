@@ -6,21 +6,28 @@ the original colours and layout preserved.
 
 The theme includes automatic dark mode: in dark system mode it switches to
 a dark variant built from Docmine17's original "[Blur] Blurred Hexagons"
-artwork. The drift runs at 1 px steps (~43 fps) with the same 43 px/s speed. One theme now uses the 66% toolbar (formerly vivid). In light mode the vertical-tabs sidebar has a soft animated coral/cyan/lavender gradient; in dark mode the pattern is scaled to cover the window, so it is smooth like Sunset Ambience. A vertical-tabs userChrome fix is included.
+artwork.
+
+Since 1.7 the art covers the whole window, the way Sunset Ambience does: the
+toolbar, pinned tabs and vertical-tabs sidebar share one seamless animated
+surface. No userChrome.css is needed any more.
 
 ## Build
 
     python3 scripts/build.py
 
-This packages `src/` into `dist/Coral-Drift.xpi`.
+This packages `src/` into `dist/Coral-Drift.xpi`. To regenerate the images from
+`assets/source/` (needs Pillow and numpy):
+
+    python3 scripts/make_art.py
 
 ## Project layout
 
-- `src/` — the single 1.6 theme (light + automatic dark, smooth 1 px drift, 66% toolbar)
-- `userchrome/` + `install-userchrome.sh` — permanent light-mode install with
-  the vertical-tabs sidebar fix
+- `src/` — the theme (light + automatic dark, whole-window seamless surface)
+- `scripts/make_art.py` — builds the strips and backdrop from the source art
+- `uninstall-userchrome.sh` — removes the sidebar CSS older versions installed
 - `assets/source/` — original Docmine17 artwork used to derive the strips
-- `dist/` — built 1.6 XPI
+- `dist/` — built XPI
 
 ## Credits
 
@@ -45,13 +52,9 @@ https://addons.mozilla.org/en-US/firefox/addon/coral-drift/
 
 Load `dist/Coral-Drift.xpi` temporarily via `about:debugging`, or install the signed 1.6 from AMO.
 
-### Permanent no-signing install
+### Upgrading from 1.4–1.6
 
-This is the light-mode-only sidebar fix: it adds the animated coral/cyan/lavender
-vertical-tabs sidebar and scopes everything to `prefers-color-scheme: light`, so
-the 1.6 theme's dark variant is untouched in dark mode:
+Those versions shipped a userChrome.css sidebar fix. It now paints over the
+theme, so remove it, then restart Firefox:
 
-    ./install-userchrome.sh
-
-Restart Firefox, then use Coral Drift 1.6 for the animated light/dark theme.
-Use `./uninstall-userchrome.sh` to remove the sidebar fix.
+    ./uninstall-userchrome.sh "/path/to/Firefox/Profile"
