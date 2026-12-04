@@ -1,6 +1,6 @@
-# Coral Drift
+# Tidelight
 
-Coral Drift is an animated Firefox theme built on Docmine17's blurred-hexagon
+Tidelight (formerly Coral Drift) is an animated Firefox theme built on Docmine17's blurred-hexagon
 artwork. The light toolbar strip drifts sideways using an SVG animation, with
 the original colours and layout preserved.
 
@@ -16,7 +16,7 @@ tabs and vertical-tabs sidebar share one seamless animated surface. No userChrom
 
     python3 scripts/build.py
 
-This packages `src/` into `dist/Coral-Drift.xpi`. To regenerate the images from
+This packages `src/` into `dist/Tidelight.xpi`. To regenerate the images from
 `assets/source/` (needs Pillow and numpy):
 
     python3 scripts/make_art.py
@@ -45,12 +45,12 @@ The adaptation is licensed CC BY-SA 4.0. See `LICENSE` and `CREDITS.md`.
 
 ### From AMO
 
-The theme is submitted as **Coral Drift**:
+The theme is listed on AMO as **Tidelight** (URL slug unchanged from its old name, Coral Drift):
 https://addons.mozilla.org/en-US/firefox/addon/coral-drift/
 
 ### Local XPI
 
-Load `dist/Coral-Drift.xpi` temporarily via `about:debugging`, or install the signed 1.6 from AMO.
+Load `dist/Tidelight.xpi` temporarily via `about:debugging`, or install the signed 1.6 from AMO.
 
 Don't overwrite a loaded XPI in place (e.g. with `cp`): Firefox reads images from
 the file lazily and crashes when the file changed under it. `build.py` replaces it

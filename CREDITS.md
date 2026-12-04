@@ -1,6 +1,6 @@
 # Credits
 
-Coral Drift — an unofficial animated adaptation of Docmine17's light theme.
+Tidelight (formerly Coral Drift) — an unofficial animated adaptation of Docmine17's light theme.
 
 Original light theme: "[Blur][White] LightOrange & Cyan" by Docmine17
 https://addons.mozilla.org/en-US/firefox/addon/blur-white-lightorange-cyan/

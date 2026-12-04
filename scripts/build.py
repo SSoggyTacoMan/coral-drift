@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Coral Drift theme XPI from src/."""
+"""Build the Tidelight theme XPI from src/."""
 from __future__ import annotations
 
 import os
@@ -34,8 +34,8 @@ def zip_dir(src: Path, out: Path) -> None:
 
 
 def main() -> None:
-    zip_dir(ROOT / "src", DIST / "Coral-Drift.xpi")
-    print("Built dist/Coral-Drift.xpi")
+    zip_dir(ROOT / "src", DIST / "Tidelight.xpi")
+    print("Built dist/Tidelight.xpi")
 
 
 if __name__ == "__main__":

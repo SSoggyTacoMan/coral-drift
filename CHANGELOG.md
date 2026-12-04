@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.10 — Tidelight, and a light mode that is light
+
+- Renamed from Coral Drift to Tidelight: neither mode is mostly coral any more.
+  The AMO address (`coral-drift`) stays the same.
+- Light mode is now pastel: pale cyan with peach and orange in Docmine17's
+  hues, with dark text and light toolbars. It was as dark as the
+  dark mode before (both averaged about 40% brightness); now about 78%.
+- Lighter animation: the hexagons drift at 70 px/s in small whole-pixel
+  steps, 24 a second, and only a 56 px strip at the top moves (was 130).
+  Firefox redraws an animated theme image on the CPU every time it changes,
+  so this makes the theme lag much less. Kawarp-style colour blobs and a
+  swirling sidebar were tried along the way and dropped: they made Firefox
+  laggy.
+- Finer colour mix: warm and cool hexagons mix in patches smaller than the
+  sidebar, so it no longer turns into one big orange (or all-aqua) block.
+  Light mode is cyan with soft peach and orange patches in broad zones, with
+  no purple and no white.
+- Dark mode keeps Sunset's colours, with the same finer mix, softer blending
+  and lighter animation.
+
 ## 1.9 — balanced light, Sunset dark
 
 - Light mode rebalanced: about a third of the hexagons are light orange /
